@@ -3,7 +3,7 @@
 Maze chase, embroidered. Mobile-first PWA, light linen + walnut dark mode, shares Stitch Four's look (linen, wooden hoop, thread rendering, Lora + Inter, sage/red) but every line is written for this game.
 
 ## Decided
-- Name Fabricman, domain fabricman.harunafaruk.com, folder `/pacman`
+- Name Fabricman, domain fabricman.harunafaruk.com, repo haruna2004/fabricman
 - Vite + TypeScript, no framework (the game is canvas; UI is small DOM)
 - Cloudflare Workers static assets, `wrangler deploy`
 - Original maze and characters; genre-standard core rules (see README)

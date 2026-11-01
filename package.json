@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "assets": "bun scripts/gen-assets.ts",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && wrangler deploy",
+    "media": "bun scripts/media.ts"
   },
   "license": "MIT",
   "devDependencies": {
