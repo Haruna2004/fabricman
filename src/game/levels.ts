@@ -1,5 +1,7 @@
-// Per-level tuning. Speeds are fractions of BASE_SPEED (tiles per second).
+// Per-level tuning for both difficulties. Speeds are fractions of BASE_SPEED (tiles per second).
 export const BASE_SPEED = 7.6
+
+export type Difficulty = 'relaxed' | 'classic'
 
 export interface LevelSpec {
   hero: number
@@ -7,7 +9,7 @@ export interface LevelSpec {
   moth: number
   mothTunnel: number
   mothFright: number
-  /** Chaser speeds up ("frantic") when this many pellets remain, then again at half. */
+  /** Chaser speeds up ("frantic") when this many pellets remain, then again at half. 0 = never. */
   franticAt: number
   frantic1: number
   frantic2: number
@@ -17,6 +19,14 @@ export interface LevelSpec {
   /** Scatter / chase wave lengths in seconds, alternating, starting with scatter. Last chase is endless. */
   waves: number[]
   bonus: BonusKind
+  /** Pellets eaten before each moth leaves the pen (ambusher, flanker, shy). */
+  release: [number, number, number]
+  /** Same, counted together after losing a life. */
+  releaseAfterDeath: [number, number, number]
+  /** Seconds without eating before the next moth is let out anyway. */
+  idleRelease: number
+  /** How close (tiles, per axis) a moth must get to catch the hero. */
+  hit: number
 }
 
 export type BonusKind = 'spool' | 'thimble' | 'pincushion' | 'scissors' | 'tape' | 'goldthimble'
@@ -31,13 +41,14 @@ export const BONUS_POINTS: Record<BonusKind, number> = {
 }
 
 const BONUS_BY_LEVEL: BonusKind[] = ['spool', 'thimble', 'pincushion', 'pincushion', 'scissors', 'scissors', 'tape', 'tape']
-const FRIGHT = [6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1]
+const bonusFor = (n: number) => BONUS_BY_LEVEL[n - 1] ?? 'goldthimble'
+const blinkFor = (fright: number) => Math.min(fright, fright <= 1 ? 0.8 : 1.8)
 
-export function level(n: number): LevelSpec {
-  const i = n - 1
+/** Arcade-strength tuning. */
+function classic(n: number): LevelSpec {
   const early = n === 1
   const mid = n >= 2 && n <= 4
-  const fright = FRIGHT[i] ?? 0
+  const fright = [6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1][n - 1] ?? 0
   return {
     hero: early ? 0.8 : mid ? 0.9 : n <= 20 ? 1 : 0.9,
     heroFright: early ? 0.9 : mid ? 0.95 : 1,
@@ -48,24 +59,44 @@ export function level(n: number): LevelSpec {
     frantic1: early ? 0.8 : mid ? 0.9 : 1,
     frantic2: early ? 0.85 : mid ? 0.95 : 1.05,
     fright,
-    blink: Math.min(fright, fright <= 1 ? 0.8 : 1.8),
+    blink: blinkFor(fright),
     waves: early ? [7, 20, 7, 20, 5, 20, 5] : mid ? [7, 20, 7, 20, 5, 1033, 1 / 60] : [5, 20, 5, 20, 5, 1037, 1 / 60],
-    bonus: BONUS_BY_LEVEL[i] ?? 'goldthimble',
+    bonus: bonusFor(n),
+    release: n === 1 ? [0, 20, 45] : n === 2 ? [0, 0, 36] : [0, 0, 0],
+    releaseAfterDeath: [5, 12, 24],
+    idleRelease: n < 5 ? 4 : 3,
+    hit: 0.5,
   }
 }
 
-/** Pellets the hero must eat before each moth leaves the pen (ambusher, flanker, shy). */
-export function releaseCounts(n: number): [number, number, number] {
-  if (n === 1) return [0, 20, 45]
-  if (n === 2) return [0, 0, 36]
-  return [0, 0, 0]
+/** Default: a clear speed edge for the hero, a slow ramp, moths let out gradually, fair catches. */
+function relaxed(n: number): LevelSpec {
+  const ramp = (values: number[]) => values[Math.min(n, values.length) - 1]
+  // never shorter than the arcade's own value for that level
+  const fright = Math.max(ramp([8, 7, 6, 6, 5, 5, 4, 4, 3, 3, 3, 2]), classic(n).fright)
+  return {
+    hero: ramp([0.9, 0.92, 0.94, 0.96, 0.98, 1]),
+    heroFright: 1,
+    moth: ramp([0.64, 0.68, 0.72, 0.76, 0.8, 0.83, 0.86, 0.88, 0.9]),
+    mothTunnel: ramp([0.38, 0.4, 0.42, 0.44, 0.46, 0.48]),
+    mothFright: ramp([0.45, 0.47, 0.5, 0.52, 0.55]),
+    franticAt: ramp([0, 8, 10, 12, 16, 20, 24]),
+    frantic1: ramp([0.7, 0.74, 0.78, 0.82, 0.86, 0.9, 0.94]),
+    frantic2: ramp([0.72, 0.78, 0.82, 0.86, 0.9, 0.94, 0.97]),
+    fright,
+    blink: blinkFor(fright),
+    waves: n <= 2 ? [9, 15, 9, 15, 7, 20, 7] : n <= 4 ? [7, 20, 7, 20, 5, 20, 5] : [6, 20, 5, 20, 5, 1037, 1 / 60],
+    bonus: bonusFor(n),
+    release: (n === 1 ? [0, 35, 70] : n === 2 ? [0, 20, 55] : n === 3 ? [0, 10, 35] : [0, 0, 15]) as [number, number, number],
+    releaseAfterDeath: [8, 20, 36],
+    idleRelease: n <= 2 ? 6 : n <= 4 ? 5 : 4,
+    hit: 0.42,
+  }
 }
 
-/** Pellets eaten after losing a life before each moth leaves (shared counter). */
-export const RELEASE_AFTER_DEATH: [number, number, number] = [5, 12, 24]
-
-/** Seconds without eating before the next moth is let out anyway. */
-export const idleRelease = (n: number) => (n < 5 ? 4 : 3)
+export function level(n: number, d: Difficulty = 'relaxed'): LevelSpec {
+  return d === 'classic' ? classic(n) : relaxed(n)
+}
 
 export const EXTRA_LIFE_AT = 10_000
 export const START_LIVES = 3

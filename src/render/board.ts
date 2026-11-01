@@ -2,7 +2,7 @@
 // Drawn once per resize.
 import { DOOR, H, isWall, tileAt, T, W } from '../game/maze'
 import { C } from './palette'
-import { castShadow, cord, dark, lite, mix, noShadow, rgba, rng, stitches, type Ctx, type Pt, type Seg } from './stitch'
+import { castShadow, cord, dark, ink, lite, mix, noShadow, rgba, rng, stitches, type Ctx, type Pt, type Seg } from './stitch'
 
 /** Board layout in tile units. */
 export const PAD = 0.38 // taut fabric beyond the maze edge
@@ -60,13 +60,13 @@ function drawFabric(ctx: Ctx, g: Geo) {
   roundRect(ctx, f.x, f.y, f.w, f.h, f.r)
   ctx.clip()
   // stretched cloth reads a little lighter and smoother
-  ctx.fillStyle = 'rgba(255, 252, 244, 0.2)'
+  ctx.fillStyle = C.taut
   ctx.fillRect(f.x, f.y, f.w, f.h)
   // tension shading: cloth dips toward the rim
   const t = g.ts
   ctx.lineWidth = t * 0.9
   for (let i = 0; i < 4; i++) {
-    ctx.strokeStyle = rgba(C.shadowInk, 0.05 - i * 0.011)
+    ctx.strokeStyle = ink(0.05 - i * 0.011)
     ctx.beginPath()
     roundRect(ctx, f.x + i * t * 0.18, f.y + i * t * 0.18, f.w - i * t * 0.36, f.h - i * t * 0.36, f.r)
     ctx.stroke()
@@ -219,7 +219,7 @@ function drawHoop(ctx: Ctx, g: Geo) {
 
   // drop shadow on the cloth
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.42), t * 0.55, t * 0.12, t * 0.26)
+  castShadow(ctx, ink(0.42), t * 0.55, t * 0.12, t * 0.26)
   ringPath()
   ctx.fillStyle = rgba(C.wood)
   ctx.fill('evenodd')
@@ -278,7 +278,7 @@ function drawClasp(ctx: Ctx, cx: number, top: number, t: number) {
   const gap = t * 0.16
   const y = top - t * 0.42
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.45), t * 0.3, t * 0.06, t * 0.14)
+  castShadow(ctx, ink(0.45), t * 0.3, t * 0.06, t * 0.14)
   for (const s of [-1, 1]) {
     const x = cx + s * (gap / 2 + plateW / 2) - plateW / 2
     const g = ctx.createLinearGradient(x, y, x + plateW, y + plateH)

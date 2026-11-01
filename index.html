@@ -6,7 +6,7 @@
     <title>Fabricman</title>
     <meta name="description" content="A maze chase sewn onto linen. Eat every stitch, dodge the moths." />
     <meta name="theme-color" content="#e1ddd0" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -25,6 +25,15 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // pick the cloth before first paint so there is no flash
+      try {
+        var t = JSON.parse(localStorage.getItem('fabricman:settings') || '{}').theme
+        if (!t || t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#47362a')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

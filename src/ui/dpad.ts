@@ -2,7 +2,7 @@
 // All five states (idle + each direction pressed) are drawn up front so presses are instant.
 import type { Dir } from '../game/maze'
 import { C } from '../render/palette'
-import { arcPts, castShadow, dark, lite, noShadow, rgba, rng, satin, stitches, type Ctx, type Seg } from '../render/stitch'
+import { arcPts, castShadow, dark, ink, lite, noShadow, rgba, rng, satin, stitches, type Ctx, type Seg } from '../render/stitch'
 
 const ANGLE = [-Math.PI / 2, Math.PI, Math.PI / 2, 0] // by Dir
 
@@ -49,6 +49,13 @@ export class DPad {
     this.el.addEventListener('pointercancel', up)
   }
 
+  /** Repaint with the current palette. */
+  redraw() {
+    const css = this.size / Math.min(3, window.devicePixelRatio || 1)
+    this.size = 0
+    if (css) this.fit(Math.round(css))
+  }
+
   fit(cssSize: number) {
     const dpr = Math.min(3, window.devicePixelRatio || 1)
     const px = Math.round(cssSize * dpr)
@@ -81,7 +88,7 @@ function draw(ctx: Ctx, S: number, pressed: Dir | null) {
 
   // felt disc
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.35), R * 0.08, R * 0.02, R * 0.04)
+  castShadow(ctx, ink(0.35), R * 0.08, R * 0.02, R * 0.04)
   ctx.fillStyle = rgba(C.felt)
   ctx.beginPath()
   ctx.arc(cx, cy, R, 0, Math.PI * 2)
@@ -147,9 +154,9 @@ function draw(ctx: Ctx, S: number, pressed: Dir | null) {
       c.lineTo(ax - ux * s * 0.55 + uy * s, ay - uy * s * 0.55 - ux * s)
       c.closePath()
     }
-    const col = on ? C.hero : C.cord
+    const col = on ? C.hero : C.arrow
     ctx.save()
-    castShadow(ctx, rgba(C.shadowInk, on ? 0.2 : 0.4), s * 0.12, s * 0.04, s * (on ? 0.04 : 0.1))
+    castShadow(ctx, ink(on ? 0.2 : 0.4), s * 0.12, s * 0.04, s * (on ? 0.04 : 0.1))
     ctx.fillStyle = rgba(dark(col, 0.25))
     ctx.beginPath()
     shape(ctx)

@@ -5,7 +5,7 @@ import { BONUS_SPOT, pellets, UP } from '../game/maze'
 import { BOARD_H, BOARD_W, drawBoard, fabricRect, geometry, roundRect, type Geo } from './board'
 import { C } from './palette'
 import { makeSprites, MOUTHS, type Sprites } from './sprites'
-import { backLine, rgba, rng, stitches, type Pt } from './stitch'
+import { backLine, ink, rgba, rng, stitches, type Pt } from './stitch'
 import { drawStitchNumber, textCells } from './stitchfont'
 
 export class Renderer {
@@ -35,6 +35,11 @@ export class Renderer {
   /** CSS px per tile at the current size. */
   get tile() {
     return this.cssTile
+  }
+
+  /** Forget the current drawing so the next fit() repaints everything (theme change). */
+  redraw() {
+    this.dpr = 0
   }
 
   /** Fit the board into a box of css px. Returns false if nothing changed. */
@@ -191,7 +196,7 @@ export class Renderer {
       const cell = ts * 0.16
       const rise = Math.min(1, p.t / 0.4) * ts * 0.35
       ctx.globalAlpha = Math.min(1, (1.4 - p.t) / 0.3)
-      drawStitchNumber(ctx, s, X(p.x) - (textCells(s) * cell) / 2, Y(p.y) - cell * 2.5 - rise, cell, C.moths[0], p.points)
+      drawStitchNumber(ctx, s, X(p.x) - (textCells(s) * cell) / 2, Y(p.y) - cell * 2.5 - rise, cell, C.popup, p.points)
       ctx.globalAlpha = 1
     }
 
@@ -228,7 +233,7 @@ export class Renderer {
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       ctx.globalAlpha = 1 - Math.max(0, (k - 0.85) / 0.15)
-      ctx.strokeStyle = rgba(C.shadowInk, 0.3)
+      ctx.strokeStyle = ink(0.3)
       ctx.lineWidth = ts * 0.12
       ctx.beginPath()
       pts.forEach(([px, py], i) => (i ? ctx.lineTo(px + ts * 0.04, py + ts * 0.06) : ctx.moveTo(px + ts * 0.04, py + ts * 0.06)))

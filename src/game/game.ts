@@ -1,8 +1,7 @@
 // Game rules and simulation. No DOM here: the renderer reads the state, the shell feeds input
 // and listens to events (sounds, haptics). Runs at a fixed 60 steps per second.
 import {
-  BONUS_POINTS, BASE_SPEED, EXTRA_LIFE_AT, idleRelease, level, RELEASE_AFTER_DEATH, releaseCounts,
-  START_LIVES, type BonusKind, type LevelSpec,
+  BONUS_POINTS, BASE_SPEED, EXTRA_LIFE_AT, level, START_LIVES, type BonusKind, type Difficulty, type LevelSpec,
 } from './levels'
 import {
   BONUS_SPOT, DOOR, DOWN, DX, DY, H, HERO_START, heroOpen, inTunnel, LEFT, NO_UP, opposite, PEN_CENTER,
@@ -85,6 +84,8 @@ export class Game {
   phaseT = 0
   paused = false
   level = 1
+  /** Chosen difficulty; takes effect at the next start(). */
+  difficulty: Difficulty = 'relaxed'
   spec: LevelSpec = level(1)
   score = 0
   lives = START_LIVES
@@ -140,7 +141,7 @@ export class Game {
   }
 
   private startLevel(first = false) {
-    this.spec = level(this.level)
+    this.spec = level(this.level, this.difficulty)
     this.resetBoard()
     this.resetActors()
     this.afterDeath = false
@@ -271,7 +272,7 @@ export class Game {
     if (this.bonus && (this.bonus.t -= dt) <= 0) this.bonus = null
 
     this.idleT += dt
-    if (this.idleT >= idleRelease(this.level)) {
+    if (this.idleT >= this.spec.idleRelease) {
       this.idleT = 0
       const m = this.nextInPen()
       if (m) this.release(m)
@@ -450,10 +451,10 @@ export class Game {
     }
     if (this.afterDeath) {
       this.deathCount++
-      if (this.deathCount >= RELEASE_AFTER_DEATH[m.id - 1]) this.release(m)
+      if (this.deathCount >= this.spec.releaseAfterDeath[m.id - 1]) this.release(m)
     } else {
       m.dots++
-      if (m.dots >= releaseCounts(this.level)[m.id - 1]) this.release(m)
+      if (m.dots >= this.spec.release[m.id - 1]) this.release(m)
     }
   }
 
@@ -464,7 +465,7 @@ export class Game {
   private checkReleases() {
     if (this.afterDeath) return
     const m = this.nextInPen()
-    if (m && m.dots >= releaseCounts(this.level)[m.id - 1]) this.release(m)
+    if (m && m.dots >= this.spec.release[m.id - 1]) this.release(m)
   }
 
   // ---------- moths ----------
@@ -483,6 +484,7 @@ export class Game {
 
   /** 0 normal, 1 or 2 when the chaser has turned frantic near the end of a level. */
   get frantic(): 0 | 1 | 2 {
+    if (this.spec.franticAt <= 0) return 0
     if (this.left <= Math.floor(this.spec.franticAt / 2)) return 2
     if (this.left <= this.spec.franticAt) return 1
     return 0
@@ -609,7 +611,8 @@ export class Game {
     const h = this.hero
     for (const m of this.moths) {
       if (m.mode !== 'active') continue
-      if (Math.abs(m.x - h.x) > 0.55 || Math.abs(m.y - h.y) > 0.55) continue
+      const hit = m.fright ? 0.55 : this.spec.hit
+      if (Math.abs(m.x - h.x) > hit || Math.abs(m.y - h.y) > hit) continue
       if (m.fright) {
         const pts = 200 << this.combo
         this.combo = Math.min(this.combo + 1, 3)

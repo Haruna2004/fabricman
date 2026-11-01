@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // src/lib/pwa.ts decides when to swap versions
       injectRegister: false,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'linen.webp'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'linen.webp', 'linen-dark.webp'],
       manifest: {
         id: '/',
         name: 'Fabricman',

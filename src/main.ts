@@ -5,15 +5,16 @@ import {
   flutterOff, flutterOn, haptic, sfxBonus, sfxClear, sfxDeath, sfxEatMoth, sfxExtraLife, sfxPellet, sfxPower,
   sfxStart, sfxTap, suspendAudio, unlockAudio,
 } from './lib/audio'
-import { canInstall, install, isIOS, isStandalone, keepAwake, loadBeacon, onInstallChange, setupPWA, updateIfIdle } from './lib/pwa'
-import { saveSettings, settings } from './lib/settings'
-import { C } from './render/palette'
+import { canInstall, install, isIOS, isStandalone, keepAwake, onInstallChange, setupPWA, updateIfIdle } from './lib/pwa'
+import { bestFor, saveBest as storeBest, saveSettings, settings, type ThemePref } from './lib/settings'
+import { applyPalette, C, type Theme } from './render/palette'
 import { Renderer } from './render/renderer'
 import { makeSprites } from './render/sprites'
 import { drawStitchNumber, textCells } from './render/stitchfont'
 import { DPad } from './ui/dpad'
 
 const game = new Game()
+game.difficulty = settings().difficulty
 const renderer = new Renderer()
 const isTouch = matchMedia('(pointer: coarse)').matches
 
@@ -133,7 +134,7 @@ function updateHud(force = false) {
     shownScore = game.score
     drawNumber(scoreCv, game.score, 4.2, C.hero)
   }
-  const best = Math.max(settings().best, game.score)
+  const best = Math.max(bestFor(game.difficulty), game.score)
   if (force || best !== shownBest) {
     shownBest = best
     drawNumber(bestCv, best, 3.4, C.cord)
@@ -225,6 +226,7 @@ function overCard(score: number, level: number, newBest: boolean) {
 
 function startGame() {
   unlockAudio()
+  game.difficulty = settings().difficulty
   closeCard()
   closeSheet()
   game.start()
@@ -254,6 +256,10 @@ function openSheet() {
       ${canVibrate ? `<label class="toggle"><span>Vibration</span><input type="checkbox" id="opt-haptics" ${settings().haptics ? 'checked' : ''}></label>` : ''}
       ${isTouch ? `<label class="toggle"><span>Direction pad</span><input type="checkbox" id="opt-dpad" ${settings().dpad ? 'checked' : ''}></label>` : ''}
     </div>
+    <div class="choice"><span>Difficulty${running ? '<span class="sub">Applies to your next game</span>' : ''}</span>
+      <div class="seg" data-key="difficulty">${seg([['relaxed', 'Relaxed'], ['classic', 'Classic']], settings().difficulty)}</div></div>
+    <div class="choice"><span>Theme</span>
+      <div class="seg" data-key="theme">${seg([['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], settings().theme)}</div></div>
     <div class="install"></div>
     <div class="row">
       ${running ? '<button class="btn" id="quit">End game</button>' : ''}
@@ -271,6 +277,24 @@ function openSheet() {
       if (key === 'haptics' && el.checked) haptic(15)
     }
   }
+  panel.querySelectorAll<HTMLElement>('.seg').forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button')
+      if (!b) return
+      group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+      sfxTap()
+      if (group.dataset.key === 'theme') {
+        saveSettings({ theme: b.value as ThemePref })
+        applyTheme()
+      } else {
+        saveSettings({ difficulty: b.value as 'relaxed' | 'classic' })
+        if (!inRun()) {
+          game.difficulty = settings().difficulty
+          updateHud(true)
+        }
+      }
+    })
+  })
   bind('opt-sound', 'sound')
   bind('opt-haptics', 'haptics')
   bind('opt-dpad', 'dpad')
@@ -305,6 +329,10 @@ function openSheet() {
   panel.querySelector<HTMLButtonElement>('#resume')!.focus({ preventScroll: true })
 }
 
+function seg(opts: [string, string][], value: string) {
+  return opts.map(([v, label]) => `<button type="button" value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')
+}
+
 function closeSheet() {
   if (!sheet) return
   sheet.remove()
@@ -327,7 +355,7 @@ function endRun() {
 }
 
 function saveBest() {
-  if (game.score > settings().best) saveSettings({ best: game.score })
+  storeBest(game.difficulty, game.score)
 }
 
 menuBtn.addEventListener('click', () => (sheet ? closeSheet() : openSheet()))
@@ -375,7 +403,7 @@ function onEvent(e: GameEvent) {
       haptic([10, 30, 10])
       break
     case 'over': {
-      const newBest = e.score > settings().best && e.score > 0
+      const newBest = e.score > bestFor(game.difficulty) && e.score > 0
       saveBest()
       overCard(e.score, e.level, newBest)
       void keepAwake(false)
@@ -418,6 +446,29 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 
+// ---------- theme ----------
+
+const darkMq = matchMedia('(prefers-color-scheme: dark)')
+let theme: Theme | null = null
+
+function applyTheme() {
+  const pref = settings().theme
+  const t: Theme = pref === 'system' ? (darkMq.matches ? 'dark' : 'light') : pref
+  if (t === theme) return
+  const first = theme === null
+  theme = t
+  document.documentElement.dataset.theme = t
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#47362a' : '#e1ddd0')
+  applyPalette(t)
+  if (first) return
+  renderer.redraw()
+  dpad.redraw()
+  mini = null
+  fitBoard()
+  updateHud(true)
+}
+darkMq.addEventListener('change', applyTheme)
+
 // ---------- layout ----------
 
 function layoutPad() {
@@ -450,6 +501,7 @@ document.addEventListener('visibilitychange', () => {
 })
 
 // boot
+applyTheme()
 if (import.meta.env.DEV) Object.assign(window, { game })
 layoutPad()
 titleCard()
@@ -459,4 +511,3 @@ requestAnimationFrame((t) => {
   requestAnimationFrame(frame)
 })
 setupPWA(() => inRun())
-loadBeacon()

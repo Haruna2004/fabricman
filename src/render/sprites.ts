@@ -3,10 +3,7 @@
 import type { BonusKind } from '../game/levels'
 import type { Dir } from '../game/maze'
 import { C, type RGB } from './palette'
-import {
-  arcPts, backLine, castShadow, dark, knot, lite, mix, noShadow, rgba, rng, satin, sprite, stemLine, stitches,
-  type Ctx, type Pt, type Seg,
-} from './stitch'
+import { arcPts, backLine, castShadow, dark, ink, knot, lite, mix, noShadow, rgba, rng, satin, sprite, stemLine, stitches, type Ctx, type Pt, type Seg } from './stitch'
 
 export const HERO_BOX = 1.8 // tiles
 export const MOTH_BOX = 2.4
@@ -65,7 +62,7 @@ export function drawHero(ctx: Ctx, ts: number, d: Dir, mouth: number, size = ts 
   const col = C.hero
 
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.42), R * 0.18, R * 0.06, R * 0.11)
+  castShadow(ctx, ink(0.42), R * 0.18, R * 0.06, R * 0.11)
   ctx.beginPath()
   heroPath(ctx, cx, cy, R, face, mouth)
   ctx.fillStyle = rgba(dark(col, 0.3))
@@ -151,7 +148,7 @@ function drawMoth(ctx: Ctx, ts: number, col: RGB, flap: number, scared: boolean,
 
   // shadow of the whole moth on the cloth
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.38), u * 0.14, u * 0.05, u * 0.1)
+  castShadow(ctx, ink(0.38), u * 0.14, u * 0.05, u * 0.1)
   ctx.fillStyle = rgba(dark(col, 0.3))
   ctx.beginPath()
   for (const sd of sides) {
@@ -235,7 +232,7 @@ function drawMoth(ctx: Ctx, ts: number, col: RGB, flap: number, scared: boolean,
   }
   stitches(ctx, fur, { color: dark(bodyCol, 0.1), w: w * 0.5, rand, twist: false, shadow: 0.6 })
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.4), u * 0.08, u * 0.03, u * 0.05)
+  castShadow(ctx, ink(0.4), u * 0.08, u * 0.03, u * 0.05)
   ctx.beginPath()
   body(ctx)
   ctx.fillStyle = rgba(dark(bodyCol, 0.2))
@@ -292,7 +289,7 @@ function drawButton(ctx: Ctx, ts: number) {
   const cy = S / 2
   const R = ts * 0.46
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.5), R * 0.3, R * 0.1, R * 0.18)
+  castShadow(ctx, ink(0.5), R * 0.3, R * 0.1, R * 0.18)
   ctx.fillStyle = rgba(dark(C.pearl, 0.2))
   ctx.beginPath()
   ctx.arc(cx, cy, R, 0, Math.PI * 2)
@@ -458,7 +455,7 @@ function drawBonus(ctx: Ctx, ts: number, k: BonusKind) {
       }
       for (const s of [-1, 1]) {
         ctx.save()
-        castShadow(ctx, rgba(C.shadowInk, 0.4), u * 0.1, u * 0.04, u * 0.07)
+        castShadow(ctx, ink(0.4), u * 0.1, u * 0.04, u * 0.07)
         ctx.strokeStyle = rgba(handle)
         ctx.lineWidth = u * 0.17
         ctx.beginPath()
@@ -507,7 +504,7 @@ function drawBonus(ctx: Ctx, ts: number, k: BonusKind) {
 
 function shadowFill(ctx: Ctx, shape: (c: Ctx) => void, col: RGB, u: number) {
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.42), u * 0.16, u * 0.05, u * 0.1)
+  castShadow(ctx, ink(0.42), u * 0.16, u * 0.05, u * 0.1)
   ctx.fillStyle = rgba(dark(col, 0.25))
   ctx.beginPath()
   shape(ctx)

@@ -2,7 +2,7 @@
 
 A maze chase sewn onto linen. Eat every cross-stitch, sew-on buttons turn the moths timid, snip them while they flutter.
 
-Mobile-first installable PWA. Light mode only. Plays offline after the first visit.
+Mobile-first installable PWA. Plays offline after the first visit.
 
 Live at **https://fabricman.harunafaruk.com**
 
@@ -25,6 +25,8 @@ Live at **https://fabricman.harunafaruk.com**
 
 - Everything is drawn as thread: couched cord walls, cross-stitch pellets, satin hero, moths with satin wings and feathered antennae
 - Sound is synthesised (Web Audio), no files: needle ticks, button clacks, scissor snips, a music-box opening tune
+- Two difficulties: Relaxed (default, gentle ramp) and Classic (arcade speeds)
+- Light linen or walnut-brown dark mode, following the phone or picked in the menu
 - Haptics on Android. Screen stays awake while playing. Pauses when the app goes to the background
 - Updates install quietly and only swap in between games
 
@@ -41,8 +43,6 @@ bun run deploy    # build + wrangler deploy (Cloudflare Workers static assets)
 bun run assets    # regenerate linen texture, icons and share image
 ```
 
-Optional: set `VITE_CF_BEACON_TOKEN` (see `.env.example`) for Cloudflare Web Analytics page views.
-
 ## Layout
 
 ```
@@ -50,7 +50,7 @@ src/
   game/     maze.ts (layout + helpers), levels.ts (tuning), game.ts (rules, fixed 60 Hz step)
   render/   stitch.ts (thread primitives), board.ts (hoop + maze), sprites.ts, renderer.ts, stitchfont.ts
   ui/       dpad.ts
-  lib/      audio.ts, pwa.ts (offline, install, wake lock, analytics), settings.ts
+  lib/      audio.ts, pwa.ts (offline, install, wake lock), settings.ts
   main.ts   app shell: HUD, cards, menu, input, loop
 scripts/    gen-assets.ts + art.ts (texture, icons, share image drawn by the game's renderer)
 ```

@@ -96,19 +96,3 @@ export async function keepAwake(on: boolean) {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') lock = null // the browser drops it on hide
 })
-
-// ---------- analytics: Cloudflare Web Analytics, page views only, no cookies ----------
-
-export function loadBeacon() {
-  const token = import.meta.env.VITE_CF_BEACON_TOKEN as string | undefined
-  if (!import.meta.env.PROD || !token) return
-  const add = () => {
-    const s = document.createElement('script')
-    s.defer = true
-    s.src = 'https://static.cloudflareinsights.com/beacon.min.js'
-    s.dataset.cfBeacon = JSON.stringify({ token, spa: false })
-    document.head.append(s)
-  }
-  if (navigator.onLine) add()
-  else window.addEventListener('online', add, { once: true })
-}

@@ -1,6 +1,6 @@
 # Fabricman plan
 
-Maze chase, embroidered. Mobile-first PWA, light mode only, shares Stitch Four's look (linen, wooden hoop, thread rendering, Lora + Inter, sage/red) but every line is written for this game.
+Maze chase, embroidered. Mobile-first PWA, light linen + walnut dark mode, shares Stitch Four's look (linen, wooden hoop, thread rendering, Lora + Inter, sage/red) but every line is written for this game.
 
 ## Decided
 - Name Fabricman, domain fabricman.harunafaruk.com, folder `/pacman`
@@ -9,7 +9,9 @@ Maze chase, embroidered. Mobile-first PWA, light mode only, shares Stitch Four's
 - Original maze and characters; genre-standard core rules (see README)
 - Enemies are moths. Hero is a red satin disc. Pellets are cross-stitches, power pellets are pearl buttons
 - Controls: swipe + felt D-pad (touch only, can be hidden), keyboard on desktop
-- Analytics: Cloudflare Web Analytics beacon only (page views, no cookies)
+- No analytics for now
+- Difficulty: Relaxed (default) and Classic. Relaxed = faster hero, slower moths, slow ramp, later pen releases, smaller catch box
+- Dark mode: walnut linen (deep warm brown), System/Light/Dark in the menu
 - Sound synthesised in Web Audio, haptics via vibrate (Android)
 
 ## Ideas for later

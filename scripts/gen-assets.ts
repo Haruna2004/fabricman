@@ -14,7 +14,8 @@ const pub = (f: string) => resolve(root, 'public', f)
 // ---------- linen ----------
 // Plain weave, 32 threads each way in a 160px tile, so it repeats seamlessly.
 // Each thread has its own tone and gentle thick/thin slubs; light falls from the top left.
-function linen(size = 160, threads = 32) {
+type Weave = { warp: number[]; weft: number[]; gap: number[] }
+function linen(cols: Weave, size = 160, threads = 32) {
   const px = size / threads
   const out = Buffer.alloc(size * size * 3)
   let seed = 1234567
@@ -26,9 +27,7 @@ function linen(size = 160, threads = 32) {
     const a = (i * 7.31) % (Math.PI * 2)
     return 0.05 * Math.sin((t / size) * Math.PI * 2 * 2 + a) + 0.035 * Math.sin((t / size) * Math.PI * 2 * 5 + a * 3)
   }
-  const warpCol = [248, 243, 229]
-  const weftCol = [254, 251, 241]
-  const gapCol = [200, 190, 170]
+  const { warp: warpCol, weft: weftCol, gap: gapCol } = cols
   let sum = [0, 0, 0]
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -64,10 +63,16 @@ function linen(size = 160, threads = 32) {
   return { out, mean: sum }
 }
 
-const { out, mean } = linen()
-await sharp(out, { raw: { width: 160, height: 160, channels: 3 } }).webp({ quality: 86 }).toFile(pub('linen.webp'))
-const hex = '#' + mean.map((c) => c.toString(16).padStart(2, '0')).join('')
-console.log('linen.webp written, mean colour', hex)
+const hexOf = (m: number[]) => '#' + m.map((c) => c.toString(16).padStart(2, '0')).join('')
+async function weave(file: string, cols: Weave) {
+  const { out, mean } = linen(cols)
+  await sharp(out, { raw: { width: 160, height: 160, channels: 3 } }).webp({ quality: 86 }).toFile(pub(file))
+  console.log(file, 'mean colour', hexOf(mean))
+  return hexOf(mean)
+}
+const hex = await weave('linen.webp', { warp: [248, 243, 229], weft: [254, 251, 241], gap: [200, 190, 170] })
+// walnut: deep warm brown for dark mode
+await weave('linen-dark.webp', { warp: [84, 64, 50], weft: [94, 72, 56], gap: [30, 21, 15] })
 
 // ---------- icons + share image, drawn in the browser ----------
 const server = await createServer({ root, server: { port: 5199 }, logLevel: 'error' })

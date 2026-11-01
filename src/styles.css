@@ -44,6 +44,14 @@
   --cord: #70563c;
   --focus: rgba(91, 138, 106, 0.55);
   --shadow: 0 6px 20px rgba(60, 46, 26, 0.16), 0 1px 3px rgba(60, 46, 26, 0.1);
+  --shadow-sm: rgba(60, 46, 26, 0.14);
+  --fabric: url('/linen.webp');
+  --on-sage: #fbfaf5;
+  --banner-halo: rgba(255, 252, 244, 0.9);
+  --veil: rgba(42, 34, 24, 0.28);
+  --track: #ddd6c9;
+  --knob: #fffdf8;
+  --hint-bg: #f4f0e7;
   --radius: 16px;
   --display: 'Lora', Georgia, 'Times New Roman', serif;
   --body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -51,6 +59,32 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* Walnut linen: deep warm brown cloth, cream ink, threads that glow a little. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #47362a;
+  --fabric: url('/linen-dark.webp');
+  --panel: #2f241c;
+  --panel-edge: #4a3a2d;
+  --ink: #f2e9dc;
+  --ink-2: #d6c7b3;
+  --ink-3: #a8957f;
+  --sage: #6f9e7c;
+  --sage-deep: #557e62;
+  --red: #dc4c40;
+  --red-ink: #f08070;
+  --cord: #d6c2a0;
+  --focus: rgba(150, 200, 165, 0.55);
+  --shadow: 0 6px 22px rgba(10, 6, 2, 0.45), 0 1px 3px rgba(10, 6, 2, 0.35);
+  --shadow-sm: rgba(10, 6, 2, 0.4);
+  --on-sage: #fbf6ec;
+  --banner-halo: rgba(20, 12, 6, 0.85);
+  --veil: rgba(12, 8, 4, 0.5);
+  --track: #5a4838;
+  --knob: #f2e9dc;
+  --hint-bg: #3a2d23;
 }
 
 * {
@@ -61,10 +95,11 @@
 html,
 body {
   margin: 0;
+  transition: background-color 0.3s ease;
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--page) url('/linen.webp') repeat;
+  background: var(--page) var(--fabric) repeat;
   background-size: 160px 160px;
   color: var(--ink);
   font: 15px/1.4 var(--body);
@@ -147,7 +182,7 @@ html.fading body {
 }
 .icon-btn:active {
   transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(60, 46, 26, 0.14);
+  box-shadow: 0 2px 6px var(--shadow-sm);
 }
 .icon-btn svg {
   width: 20px;
@@ -180,7 +215,7 @@ html.fading body {
   font-style: italic;
   font-weight: 600;
   color: var(--red-ink);
-  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.9);
+  text-shadow: 0 1px 0 var(--banner-halo);
   line-height: 1.1;
 }
 .banner small {
@@ -313,7 +348,7 @@ html.fading body {
   padding: 0 18px;
   border-radius: 14px;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(60, 46, 26, 0.08);
+  box-shadow: 0 1px 2px var(--shadow-sm);
   transition: transform 0.08s ease;
 }
 .btn:active {
@@ -322,7 +357,7 @@ html.fading body {
 .btn.primary {
   background: var(--sage);
   border-color: var(--sage-deep);
-  color: #fbfaf5;
+  color: var(--on-sage);
   box-shadow: 0 3px 0 var(--sage-deep), 0 6px 14px rgba(74, 117, 88, 0.3);
 }
 .btn.primary::after {
@@ -354,7 +389,7 @@ html.fading body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(42, 34, 24, 0.28);
+  background: var(--veil);
   animation: fade 0.2s ease both;
   touch-action: none;
 }
@@ -363,7 +398,7 @@ html.fading body {
   width: min(560px, 100%);
   background: var(--panel);
   border-radius: 22px 22px 0 0;
-  box-shadow: 0 -8px 30px rgba(60, 46, 26, 0.2);
+  box-shadow: 0 -8px 30px var(--shadow-sm);
   padding: 22px max(20px, var(--safe-r)) calc(var(--safe-b) + 18px) max(20px, var(--safe-l));
   display: flex;
   flex-direction: column;
@@ -399,7 +434,7 @@ html.fading body {
   width: 46px;
   height: 28px;
   border-radius: 14px;
-  background: #ddd6c9;
+  background: var(--track);
   position: relative;
   margin: 0;
   cursor: pointer;
@@ -414,8 +449,8 @@ html.fading body {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fffdf8;
-  box-shadow: 0 1px 3px rgba(60, 46, 26, 0.3);
+  background: var(--knob);
+  box-shadow: 0 1px 3px var(--shadow-sm);
   transition: transform 0.18s cubic-bezier(0.3, 0.9, 0.4, 1.2);
 }
 .toggle input:checked {
@@ -424,10 +459,46 @@ html.fading body {
 .toggle input:checked::before {
   transform: translateX(18px);
 }
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--panel-edge);
+}
+.choice .sub {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.seg {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--track);
+  flex: none;
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 13px/1 var(--body);
+  padding: 9px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 3px var(--shadow-sm);
+}
 .hint {
   font-size: 13px;
   color: var(--ink-2);
-  background: #f4f0e7;
+  background: var(--hint-bg);
   border-radius: 12px;
   padding: 10px 12px;
 }

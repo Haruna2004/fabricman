@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Game } from './game'
 import { DX, DY, H, HERO_START, heroOpen, LAYOUT, pellets, PEN_EXIT, T, tileAt, W, type Dir } from './maze'
 import { rng } from '../render/stitch'
+import { level } from './levels'
 
 describe('maze', () => {
   it('is a clean rectangle and mirrors left to right', () => {
@@ -91,8 +92,8 @@ describe('game', () => {
     g.start()
     g.lives = 99
     const out = new Set<number>()
-    autoplay(g, 90, 9, () => {
-      for (const m of g.moths) if (m.mode === 'active') out.add(m.id)
+    autoplay(g, 180, 9, () => {
+      for (const m of g.moths) if (m.mode !== 'pen') out.add(m.id)
     })
     expect(out.size).toBe(4)
   })
@@ -148,5 +149,35 @@ describe('game', () => {
       for (let i = 0; i < 60 * 2.2; i++) g.tick()
     }
     expect(g.phase).toBe('over')
+  })
+})
+
+describe('difficulty', () => {
+  it('relaxed always gives the hero a speed edge and ramps up', () => {
+    let prev = 0
+    for (let n = 1; n <= 30; n++) {
+      const r = level(n, 'relaxed')
+      expect(r.hero).toBeGreaterThan(r.moth)
+      expect(r.hero).toBeGreaterThanOrEqual(r.frantic2)
+      expect(r.moth).toBeGreaterThanOrEqual(prev)
+      prev = r.moth
+    }
+  })
+
+  it('relaxed is gentler than classic on every level', () => {
+    for (let n = 1; n <= 20; n++) {
+      const r = level(n, 'relaxed')
+      const c = level(n, 'classic')
+      expect(r.moth).toBeLessThanOrEqual(c.moth)
+      expect(r.fright).toBeGreaterThanOrEqual(c.fright)
+      expect(r.hit).toBeLessThan(c.hit)
+    }
+  })
+
+  it('uses the chosen difficulty from the next start', () => {
+    const g = new Game()
+    g.difficulty = 'classic'
+    g.start()
+    expect(g.spec).toEqual(level(1, 'classic'))
   })
 })

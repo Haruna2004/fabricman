@@ -25,6 +25,8 @@ export const mix = (a: RGB, b: RGB, t: number): RGB => [
 export const dark = (c: RGB, t: number) => mix(c, C.shade, t)
 export const lite = (c: RGB, t: number) => mix(c, C.light, t)
 export const rgba = (c: RGB, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
+/** Cast-shadow colour, deepened on dark cloth. */
+export const ink = (a: number) => rgba(C.shadowInk, Math.min(0.92, a * C.shadowK))
 
 /** Canvas shadows ignore transforms; this keeps them in drawing units. */
 export function castShadow(ctx: Ctx, color: string, blur: number, ox: number, oy: number) {
@@ -66,7 +68,7 @@ export function stitches(ctx: Ctx, segs: readonly Seg[], o: StitchOpts) {
   ctx.lineCap = 'round'
 
   // cast shadow, offset down-right
-  ctx.strokeStyle = rgba(C.shadowInk, 0.3 * (o.shadow ?? 1))
+  ctx.strokeStyle = ink(0.3 * (o.shadow ?? 1))
   ctx.lineWidth = w * 1.15
   ctx.beginPath()
   for (const [a, b, c, d] of segs) {
@@ -111,7 +113,7 @@ export function stitches(ctx: Ctx, segs: readonly Seg[], o: StitchOpts) {
   ctx.stroke()
 
   if (o.holes) {
-    ctx.fillStyle = rgba(C.shadowInk, 0.2)
+    ctx.fillStyle = ink(0.2)
     ctx.beginPath()
     for (const [a, b, c, d] of segs) {
       const len = Math.hypot(c - a, d - b) || 1
@@ -196,7 +198,7 @@ export function cord(ctx: Ctx, lines: readonly (readonly Pt[])[], o: { color: RG
   ctx.lineJoin = 'round'
 
   // soft shadow where the cord sits proud of the cloth
-  castShadow(ctx, rgba(C.shadowInk, 0.45), w * 0.5, w * 0.18, w * 0.3)
+  castShadow(ctx, ink(0.45), w * 0.5, w * 0.18, w * 0.3)
   ctx.strokeStyle = rgba(dark(color, 0.2))
   ctx.lineWidth = w
   path()
@@ -338,7 +340,7 @@ export function backLine(pts: readonly Pt[], len: number, gap = 0.12): Seg[] {
 /** French knot: a tiny raised ball of wrapped thread. */
 export function knot(ctx: Ctx, x: number, y: number, r: number, color: RGB, rand: () => number = rng(3)) {
   ctx.save()
-  castShadow(ctx, rgba(C.shadowInk, 0.45), r * 0.6, r * 0.25, r * 0.4)
+  castShadow(ctx, ink(0.45), r * 0.6, r * 0.25, r * 0.4)
   ctx.fillStyle = rgba(dark(color, 0.2))
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
