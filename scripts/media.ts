@@ -23,6 +23,11 @@ const phone = { ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, 
 async function open(theme: 'light' | 'dark'): Promise<Page> {
   const ctx = await browser.newContext({ ...phone, colorScheme: theme })
   const page = await ctx.newPage()
+  // a returning player: no first-run hints in the shots
+  await page.addInitScript(() => {
+    const all = ['swipe', 'goal', 'button', 'combo', 'blink', 'bonus', 'tunnel', 'clear', 'extra']
+    localStorage.setItem('fabricman:settings', JSON.stringify({ tips: all }))
+  })
   await page.goto(URL)
   await page.addStyleTag({ content: '#app{padding-top:58px!important;padding-bottom:30px!important}' })
   await page.waitForTimeout(900)
@@ -37,20 +42,20 @@ async function play(page: Page) {
     // route: left to column 5, down, left, up to the button row, left onto the button
     const plan: [(h: any) => boolean, number][] = [
       [(h) => Math.round(h.x) === 6, 2],
-      [(h) => Math.round(h.y) === 17, 1],
+      [(h) => Math.round(h.y) === 21, 1],
       [(h) => Math.round(h.x) === 4, 0],
-      [(h) => Math.round(h.y) === 17 && Math.round(h.x) === 3, 1],
-      [(h) => Math.round(h.x) === 1 && Math.round(h.y) === 16, 0],
-      [(h) => Math.round(h.y) === 15, 3],
+      [(h) => Math.round(h.y) === 21 && Math.round(h.x) === 3, 1],
+      [(h) => Math.round(h.x) === 1 && Math.round(h.y) === 20, 0],
+      [(h) => Math.round(h.y) === 19, 3],
     ]
-    // once the button is eaten, put two timid moths in the hero's way along row 14
+    // once the button is eaten, put two timid moths in the hero's way along row 18
     let staged = false
     const stage = () => {
       if (staged || g.frightT <= 0) return
       staged = true
       ;[[1, 4], [2, 8]].forEach(([id, x]) => {
         const m = g.moths[id]
-        Object.assign(m, { mode: 'active', fright: true, x, y: 14, px: x, py: 14, dir: 1 })
+        Object.assign(m, { mode: 'active', fright: true, x, y: 18, px: x, py: 18, dir: 1 })
       })
     }
     let step = 0

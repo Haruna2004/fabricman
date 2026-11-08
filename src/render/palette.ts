@@ -44,9 +44,6 @@ const LIGHT = {
   brassLight: [250, 228, 166] as RGB,
   brassDark: [116, 84, 30] as RGB,
 
-  felt: [214, 204, 184] as RGB, // d-pad
-  feltEdge: [146, 120, 92] as RGB,
-  arrow: [112, 86, 60] as RGB,
 }
 
 export type Palette = typeof LIGHT
@@ -90,9 +87,6 @@ const DARK: Palette = {
   brassLight: [240, 214, 150],
   brassDark: [96, 66, 24],
 
-  felt: [92, 72, 58],
-  feltEdge: [204, 178, 138],
-  arrow: [222, 202, 168],
 }
 
 export const C: Palette = { ...LIGHT, moths: [...LIGHT.moths] }

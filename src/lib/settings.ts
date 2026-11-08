@@ -6,7 +6,8 @@ export type ThemePref = 'system' | 'light' | 'dark'
 export interface Settings {
   sound: boolean
   haptics: boolean
-  dpad: boolean
+  /** Tips already shown once. */
+  tips: string[]
   theme: ThemePref
   difficulty: Difficulty
   bests: Record<Difficulty, number>
@@ -16,7 +17,7 @@ const KEY = 'fabricman:settings'
 const DEFAULTS: Settings = {
   sound: true,
   haptics: true,
-  dpad: true,
+  tips: [],
   theme: 'system',
   difficulty: 'relaxed',
   bests: { relaxed: 0, classic: 0 },

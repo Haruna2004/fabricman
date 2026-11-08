@@ -88,13 +88,13 @@ describe('game', () => {
 
   it('lets every moth out of the pen eventually', () => {
     const g = new Game()
-    g.seed(rng(5))
     g.start()
-    g.lives = 99
+    g.spec.hit = -1 // untouchable, so the run is not cut short
     const out = new Set<number>()
-    autoplay(g, 180, 9, () => {
+    for (let i = 0; i < 60 * 60; i++) {
+      g.tick()
       for (const m of g.moths) if (m.mode !== 'pen') out.add(m.id)
-    })
+    }
     expect(out.size).toBe(4)
   })
 

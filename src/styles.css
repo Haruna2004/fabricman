@@ -118,7 +118,7 @@ html.fading body {
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   padding: calc(var(--safe-t) + 8px) max(14px, var(--safe-r)) calc(var(--safe-b) + 10px) max(14px, var(--safe-l));
   max-width: 560px;
   margin: 0 auto;
@@ -252,17 +252,171 @@ html.fading body {
   font-variant-numeric: tabular-nums;
 }
 
-.pad-wrap {
-  display: grid;
-  place-items: center;
-  padding-top: 4px;
-}
-.pad-wrap[hidden] {
+/* ---------- tips ---------- */
+.tip[hidden],
+.swipe-hint[hidden] {
   display: none;
 }
-.dpad {
-  touch-action: none;
-  display: block;
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: max-content;
+  max-width: min(340px, 88%);
+  padding: 12px 18px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  animation: tip-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.tip::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed var(--cord);
+  border-radius: 10px;
+  opacity: 0.35;
+}
+.tip.out {
+  opacity: 0;
+  transform: translate(-50%, 6px);
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.swipe-hint {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: max-content;
+  padding: 16px 22px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.swipe-hint p {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+.finger {
+  position: relative;
+  width: 120px;
+  height: 36px;
+}
+/* a thread trail with a thimble-tip dot sliding along it */
+.finger::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  border-top: 3px dashed var(--red);
+  opacity: 0.6;
+}
+.finger span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: var(--knob);
+  border: 2px solid var(--cord);
+  box-shadow: 0 3px 8px var(--shadow-sm);
+  animation: swipe 1.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes swipe {
+  0% {
+    transform: translateX(90px) scale(0.9);
+    opacity: 0;
+  }
+  15% {
+    transform: translateX(90px) scale(1);
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(0.9);
+    opacity: 0;
+  }
+}
+.keys {
+  display: flex;
+  gap: 6px;
+}
+kbd {
+  min-width: 30px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  box-shadow: 0 2px 0 var(--panel-edge);
+  font: 600 14px var(--body);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.card.how {
+  text-align: left;
+  width: min(340px, 90%);
+  max-height: 92%;
+  overflow-y: auto;
+}
+.card.how h2 {
+  text-align: center;
+}
+.card.how ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.card.how li {
+  position: relative;
+  padding-left: 18px;
+}
+.card.how li::before {
+  content: '×';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  font-weight: 700;
+  color: var(--sage);
+}
+.card.how b {
+  color: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.6;
 }
 
 /* ---------- cards over the board ---------- */
@@ -515,6 +669,8 @@ html.fading body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .finger span,
+  .tip,
   .card,
   .sheet,
   .sheet-panel {
@@ -522,7 +678,7 @@ html.fading body {
   }
 }
 
-/* desktop: no pad, a little more air */
+/* desktop: a little more air */
 @media (pointer: fine) {
   #app {
     padding-top: calc(var(--safe-t) + 18px);

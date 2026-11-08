@@ -11,7 +11,7 @@ import { applyPalette, C, type Theme } from './render/palette'
 import { Renderer } from './render/renderer'
 import { makeSprites } from './render/sprites'
 import { drawStitchNumber, textCells } from './render/stitchfont'
-import { DPad } from './ui/dpad'
+import { Tips } from './ui/tips'
 
 const game = new Game()
 game.difficulty = settings().difficulty
@@ -52,24 +52,23 @@ const levelEl = h('span', 'level')
 const itemsCv = h('canvas', 'items')
 shelf.append(livesCv, levelEl, itemsCv)
 
-const padWrap = h('div', 'pad-wrap')
-const dpad = new DPad((d) => steer(d))
-padWrap.append(dpad.el)
+const tips = new Tips(stage)
 
-app.append(hud, stage, shelf, padWrap)
+app.append(hud, stage, shelf)
 
 // ---------- input ----------
 
 function steer(d: Dir) {
   if (game.phase === 'title' || game.phase === 'over') return
   game.steer(d)
+  tips.swiped()
 }
 
 // swipe anywhere outside the pad and buttons; a long drag can turn several times
 let swipe: { id: number; x: number; y: number } | null = null
 app.addEventListener('pointerdown', (e) => {
   unlockAudio()
-  if ((e.target as Element).closest('button, .dpad, .card, input, label')) return
+  if ((e.target as Element).closest('button, .card, input, label')) return
   swipe = { id: e.pointerId, x: e.clientX, y: e.clientY }
 })
 app.addEventListener('pointermove', (e) => {
@@ -201,9 +200,11 @@ function titleCard() {
     <h1>Fabricman</h1>
     <p>Eat every stitch on the linen. Buttons turn the moths timid, so snip them while they flutter.</p>
     <button class="btn primary" id="play">Play</button>
-    <p class="fine">${isTouch ? 'Swipe anywhere or use the pad' : 'Arrow keys or WASD. P to pause'}</p>`
+    <p class="fine">${isTouch ? 'Swipe anywhere to move' : 'Arrow keys or WASD to move. P to pause'}</p>
+    <button class="btn quiet" id="how">How to play</button>`
   renderer.el.append(card)
   card.querySelector<HTMLButtonElement>('#play')!.onclick = startGame
+  card.querySelector<HTMLButtonElement>('#how')!.onclick = () => howCard(titleCard)
 }
 
 function overCard(score: number, level: number, newBest: boolean) {
@@ -222,6 +223,34 @@ function overCard(score: number, level: number, newBest: boolean) {
   card.querySelector<HTMLButtonElement>('#again')!.onclick = startGame
   card.querySelector<HTMLButtonElement>('#menu')!.onclick = () => openSheet()
   ;(card.querySelector('#again') as HTMLButtonElement).focus({ preventScroll: true })
+}
+
+/** Plain rules for people new to maze chases. */
+function howCard(back: () => void) {
+  closeCard()
+  card = h('section', 'card how')
+  card.innerHTML = `
+    <h2>How to play</h2>
+    <ul>
+      <li><b>${isTouch ? 'Swipe anywhere' : 'Use the arrow keys'}</b> to move. You can swipe before a corner and it turns when it gets there.</li>
+      <li><b>Eat every stitch</b> to clear the hoop and move to the next level.</li>
+      <li><b>Moths</b> catch you if they touch you. Each one hunts in its own way.</li>
+      <li><b>Pearl buttons</b> make the moths timid for a few seconds. Catch them for 200, 400, 800 and 1600.</li>
+      <li><b>Bonus items</b> appear under the pen. Grab them for extra points.</li>
+      <li><b>Side tunnels</b> take you across the hoop, and moths slow down inside them.</li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="tips-again">Show tips again</button>
+      <button class="btn primary" id="back">Got it</button>
+    </div>`
+  renderer.el.append(card)
+  const again = card.querySelector<HTMLButtonElement>('#tips-again')!
+  again.onclick = () => {
+    tips.reset()
+    again.textContent = 'Tips are back on'
+    again.disabled = true
+  }
+  card.querySelector<HTMLButtonElement>('#back')!.onclick = back
 }
 
 function startGame() {
@@ -254,12 +283,12 @@ function openSheet() {
     <div class="toggles">
       <label class="toggle"><span>Sound</span><input type="checkbox" id="opt-sound" ${settings().sound ? 'checked' : ''}></label>
       ${canVibrate ? `<label class="toggle"><span>Vibration</span><input type="checkbox" id="opt-haptics" ${settings().haptics ? 'checked' : ''}></label>` : ''}
-      ${isTouch ? `<label class="toggle"><span>Direction pad</span><input type="checkbox" id="opt-dpad" ${settings().dpad ? 'checked' : ''}></label>` : ''}
     </div>
     <div class="choice"><span>Difficulty${running ? '<span class="sub">Applies to your next game</span>' : ''}</span>
       <div class="seg" data-key="difficulty">${seg([['relaxed', 'Relaxed'], ['classic', 'Classic']], settings().difficulty)}</div></div>
     <div class="choice"><span>Theme</span>
       <div class="seg" data-key="theme">${seg([['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], settings().theme)}</div></div>
+    <button class="btn" id="how-sheet" style="width:100%">How to play</button>
     <div class="install"></div>
     <div class="row">
       ${running ? '<button class="btn" id="quit">End game</button>' : ''}
@@ -268,12 +297,11 @@ function openSheet() {
   sheet.append(panel)
   document.body.append(sheet)
 
-  const bind = (id: string, key: 'sound' | 'haptics' | 'dpad') => {
+  const bind = (id: string, key: 'sound' | 'haptics') => {
     const el = panel.querySelector<HTMLInputElement>(`#${id}`)
     if (!el) return
     el.onchange = () => {
       saveSettings({ [key]: el.checked })
-      if (key === 'dpad') layoutPad()
       if (key === 'haptics' && el.checked) haptic(15)
     }
   }
@@ -297,7 +325,6 @@ function openSheet() {
   })
   bind('opt-sound', 'sound')
   bind('opt-haptics', 'haptics')
-  bind('opt-dpad', 'dpad')
 
   const inst = panel.querySelector<HTMLElement>('.install')!
   const renderInstall = () => {
@@ -316,6 +343,17 @@ function openSheet() {
   onInstallChange(renderInstall)
 
   panel.querySelector<HTMLButtonElement>('#resume')!.onclick = closeSheet
+  panel.querySelector<HTMLButtonElement>('#how-sheet')!.onclick = () => {
+    // keep the run paused behind the card; Got it brings back the menu
+    const prev = card ? (game.phase === 'over' ? () => overCard(game.score, game.level, false) : titleCard) : null
+    sheet?.remove()
+    sheet = null
+    howCard(() => {
+      closeCard()
+      if (prev && !inRun()) prev()
+      openSheet()
+    })
+  }
   const quit = panel.querySelector<HTMLButtonElement>('#quit')
   if (quit) {
     quit.onclick = () => {
@@ -367,6 +405,7 @@ function onEvent(e: GameEvent) {
     case 'start':
       sfxStart()
       void keepAwake(true)
+      tips.runStarted(isTouch)
       break
     case 'pellet':
       sfxPellet()
@@ -375,6 +414,7 @@ function onEvent(e: GameEvent) {
       sfxPower()
       haptic(12)
       if (game.frightT > 0) flutterOn()
+      tips.show('button')
       break
     case 'frightEnd':
       flutterOff()
@@ -382,6 +422,7 @@ function onEvent(e: GameEvent) {
     case 'eatMoth':
       sfxEatMoth(e.combo)
       haptic(22)
+      tips.show('combo')
       break
     case 'bonusEat':
       sfxBonus()
@@ -397,10 +438,12 @@ function onEvent(e: GameEvent) {
       flutterOff()
       sfxClear()
       haptic([12, 40, 12])
+      tips.show('clear')
       break
     case 'extraLife':
       sfxExtraLife()
       haptic([10, 30, 10])
+      tips.show('extra')
       break
     case 'over': {
       const newBest = e.score > bestFor(game.difficulty) && e.score > 0
@@ -410,9 +453,13 @@ function onEvent(e: GameEvent) {
       updateIfIdle()
       break
     }
-    case 'levelStart':
     case 'lifeLost':
+      tips.show('tunnel')
+      break
     case 'bonusShow':
+      tips.show('bonus')
+      break
+    case 'levelStart':
       break
   }
 }
@@ -441,6 +488,8 @@ function frame(now: number) {
     if (game.phase === 'ready') showBanner('Ready?', game.level > 1 && game.phaseLeft > 1.7 ? `Level ${game.level}` : undefined)
     else showBanner(null)
   }
+  if (game.phase === 'play' && game.frightT > 0 && game.frightT < game.spec.blink) tips.show('blink')
+  if (game.phase === 'play' && game.phaseT > 0.1) tips.playing()
   renderer.draw(game, game.paused ? 1 : Math.min(1, acc / STEP))
   updateHud()
   requestAnimationFrame(frame)
@@ -462,7 +511,6 @@ function applyTheme() {
   applyPalette(t)
   if (first) return
   renderer.redraw()
-  dpad.redraw()
   mini = null
   fitBoard()
   updateHud(true)
@@ -470,16 +518,6 @@ function applyTheme() {
 darkMq.addEventListener('change', applyTheme)
 
 // ---------- layout ----------
-
-function layoutPad() {
-  const show = isTouch && settings().dpad
-  padWrap.hidden = !show
-  if (show) {
-    const vh = window.innerHeight
-    dpad.fit(Math.round(Math.max(120, Math.min(168, vh * 0.2))))
-  }
-  fitBoard()
-}
 
 function fitBoard() {
   const r = stage.getBoundingClientRect()
@@ -491,7 +529,7 @@ function fitBoard() {
 }
 
 new ResizeObserver(fitBoard).observe(stage)
-window.addEventListener('resize', layoutPad)
+window.addEventListener('resize', fitBoard)
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
@@ -503,7 +541,7 @@ document.addEventListener('visibilitychange', () => {
 // boot
 applyTheme()
 if (import.meta.env.DEV) Object.assign(window, { game })
-layoutPad()
+fitBoard()
 titleCard()
 updateHud(true)
 requestAnimationFrame((t) => {

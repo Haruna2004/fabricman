@@ -1,25 +1,34 @@
 // The maze. One char per tile:
 //   #  wall (drawn as couched cord)     .  stitch (pellet)     o  button (power pellet)
 //   -  pen door                         P  inside the pen      space  open floor, nothing to eat
-// Row 10 runs off both edges: that's the tunnel.
+// Row 14 runs off both edges: that's the tunnel.
 export const LAYOUT = [
   '#####################',
   '#.........#.........#',
+  '#.###.###.#.###.###.#',
   '#o###.###.#.###.###o#',
   '#.###.###.#.###.###.#',
   '#...................#',
   '#.###.#.#####.#.###.#',
+  '#.###.#.#####.#.###.#',
   '#.....#...#...#.....#',
+  '#####.###.#.###.#####',
   '#####.###.#.###.#####',
   '#####.#       #.#####',
   '#####.# ##-## #.#####',
+  '#####.# #PPP# #.#####',
   '     .  #PPP#  .     ',
   '#####.# ##### #.#####',
   '#####.#       #.#####',
   '#####.# ##### #.#####',
   '#.........#.........#',
   '#.###.###.#.###.###.#',
-  '#o..#...........#..o#',
+  '#o..#..... .....#..o#',
+  '###.#.#.#####.#.#.###',
+  '###.#.#.#####.#.#.###',
+  '#.....#...#...#.....#',
+  '#.###.###.#.###.###.#',
+  '#...#...........#...#',
   '###.#.#.#####.#.#.###',
   '#.....#...#...#.....#',
   '#.#######.#.#######.#',
@@ -46,15 +55,15 @@ export const DX = [0, -1, 0, 1] as const
 export const DY = [-1, 0, 1, 0] as const
 export const opposite = (d: Dir) => ((d + 2) % 4) as Dir
 
-export const TUNNEL_ROW = 10
-export const DOOR = { x: 10, y: 9 }
-export const PEN_EXIT = { x: 10, y: 8 } // the tile just above the door
-export const PEN_CENTER = { x: 10, y: 10 }
-export const HERO_START = { x: 10, y: 16 }
-export const BONUS_SPOT = { x: 10, y: 12 }
+export const TUNNEL_ROW = 14
+export const DOOR = { x: 10, y: 12 }
+export const PEN_EXIT = { x: 10, y: 11 } // the tile just above the door
+export const PEN_CENTER = { x: 10, y: 13.5 } // the pen is two rows tall
+export const HERO_START = { x: 10, y: 20 }
+export const BONUS_SPOT = { x: 10, y: 16 }
 
 /** Tiles where the moths may not turn up (just like the arcade's "no up" zones), above the start and above the pen. */
-export const NO_UP = new Set(['9,8', '11,8', '9,16', '11,16'])
+export const NO_UP = new Set(['9,11', '11,11', '9,20', '11,20'])
 
 export const tiles: T[] = []
 export const pellets: { x: number; y: number; power: boolean }[] = []

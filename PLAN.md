@@ -8,7 +8,8 @@ Maze chase, embroidered. Mobile-first PWA, light linen + walnut dark mode, share
 - Cloudflare Workers static assets, `wrangler deploy`
 - Original maze and characters; genre-standard core rules (see README)
 - Enemies are moths. Hero is a red satin disc. Pellets are cross-stitches, power pellets are pearl buttons
-- Controls: swipe + felt D-pad (touch only, can be hidden), keyboard on desktop
+- Controls: swipe only (D-pad removed to make room for a tall 21x31 board), keyboard on desktop
+- Onboarding: swipe demo on the first run, one-time contextual tips, How to play card (tips can be reset)
 - No analytics for now
 - Difficulty: Relaxed (default) and Classic. Relaxed = faster hero, slower moths, slow ramp, later pen releases, smaller catch box
 - Dark mode: walnut linen (deep warm brown), System/Light/Dark in the menu
