@@ -2,10 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fabricman",
   "compatibility_date": "2026-10-01",
+  "main": "worker/index.ts",
   "routes": [{ "pattern": "fabricman.harunafaruk.com", "custom_domain": true }],
   "workers_dev": true,
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/room/*"]
+  },
+  // One Durable Object per online room (worker/room.ts)
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "FabricRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FabricRoom"] }]
 }

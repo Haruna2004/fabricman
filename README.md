@@ -42,6 +42,7 @@ It installs to your home screen and works offline.
 - **Scoring.** 10 a stitch, 50 a button, 200 / 400 / 800 / 1600 for moths on one button, extra life at 10,000.
 - **Tall board.** A 21 × 31 maze that fills a phone screen, with no on-screen buttons in the way.
 - **Learn as you go.** A swipe demo on your first run, short tips the first time each thing happens, and a How to play card in the menu.
+- **Play a friend.** Two phones share one hoop in real time. Create a room and send the link or 5-letter code. You race for the same stitches, and whoever eats a button can catch the other player as well as the moths. Getting caught costs a life and some points (200, 500 or 1000, picked by whoever makes the room), then you respawn on your side with a moment of safety. The round ends when the hoop is clear or someone runs out of lives, and the room keeps a running score across rematches.
 - **Two difficulties.** Relaxed (default) gives you a clear speed edge and ramps slowly. Classic plays at arcade speeds. Best scores are kept for each.
 
 ## The details
@@ -62,14 +63,17 @@ It installs to your home screen and works offline.
 | Rendering | Canvas 2D in three layers: hoop and maze drawn once, pellets erased as eaten, actors from pre-baked sprites |
 | Sound | Web Audio synthesis |
 | Offline | [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (Workbox) |
-| Hosting | Cloudflare Workers static assets |
+| Online | A Cloudflare Durable Object per room runs the real game at 60 steps a second and sends snapshots 20 times a second. Your phone predicts your own hero so swipes feel instant, and draws the other player and the moths smoothly a few frames behind |
+| Hosting | Cloudflare Workers (static assets plus the room Worker) |
 
 ```
 src/
   game/     maze layout, level tuning, rules and moth AI
   render/   thread primitives, hoop + maze, sprites, renderer, cross-stitch digits
   ui/       first-time tips and the swipe hint
+  net/      online room messages, prediction and smoothing
   lib/      sound, PWA (offline, install, wake lock), settings
+worker/     Cloudflare Worker and the room Durable Object
 scripts/    linen texture, icons, share image and README media generators
 ```
 
@@ -80,9 +84,11 @@ You'll need [Bun](https://bun.sh).
 ```bash
 bun install
 bun run dev       # http://localhost:5173, also reachable from a phone on the same Wi-Fi
-bun run test      # maze checks, game rules, difficulty
+bun run test      # maze checks, game rules, difficulty, two-player rules
 bun run build     # production build in dist/
 ```
+
+`bun run dev` is single-player only. To try online rooms locally, run `bun run build` and then `npx wrangler dev`, and open two browser windows. Add `?lag=150` to a window to fake a slow connection.
 
 To deploy to your own Cloudflare account, change `routes` in `wrangler.jsonc` (or remove it to use workers.dev), then run `bun run deploy`.
 

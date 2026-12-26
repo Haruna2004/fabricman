@@ -11,6 +11,10 @@ export interface Settings {
   theme: ThemePref
   difficulty: Difficulty
   bests: Record<Difficulty, number>
+  /** Random id that lets an online room recognise this device when it reconnects. */
+  clientId: string
+  /** Online rooms: points a caught player loses. */
+  penalty: number
 }
 
 const KEY = 'fabricman:settings'
@@ -21,9 +25,16 @@ const DEFAULTS: Settings = {
   theme: 'system',
   difficulty: 'relaxed',
   bests: { relaxed: 0, classic: 0 },
+  clientId: '',
+  penalty: 500,
 }
 
 let current: Settings = load()
+if (!current.clientId) {
+  // randomUUID needs a secure context; plain http on a LAN dev server falls back
+  const id = crypto.randomUUID?.() ?? Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 10)).join('')
+  saveSettings({ clientId: id })
+}
 
 function load(): Settings {
   try {

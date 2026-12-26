@@ -124,6 +124,8 @@ export class Game {
   difficulty: Difficulty = 'relaxed'
   spec: LevelSpec = level(1)
   players: Player[] = []
+  /** Cosmetic: which player is drawn in red (online: this device's seat). */
+  redSeat = 0
   /** versus: who ate the last button and can catch the rival, or null. */
   powered: number | null = null
   readonly total = pellets.length
@@ -247,7 +249,8 @@ export class Game {
     this.popups = []
   }
 
-  private readyLeft = 0
+  /** Length of the current timed phase. Public so an online view can mirror the server. */
+  readyLeft = 0
   private setPhase(p: Phase, len?: number) {
     this.phase = p
     this.phaseT = 0
@@ -821,6 +824,26 @@ export class Game {
     this.afterDeath = true
     this.deathCount = 0
     this.setPhase('ready', 1.8)
+  }
+
+  // ---------- online prediction ----------
+
+  /**
+   * Client-side prediction: move one hero a step and nibble the pellet under it, with the same
+   * stall the server applies. No scoring, no events: the server stays the judge.
+   * Returns the pellet index eaten, if any.
+   */
+  predictStep(who: number, dt = STEP): number | null {
+    const p = this.players[who]
+    if (!p || !this.alive(p) || this.phase !== 'play') return null
+    this.moveHero(p, dt)
+    const tx = Math.round(p.hero.x)
+    const ty = Math.round(p.hero.y)
+    const i = tx >= 0 && tx < W ? this.pelletIndex.get(ty * W + tx) : undefined
+    if (i === undefined || !this.present[i]) return null
+    this.present[i] = 0
+    p.hero.stall = pellets[i].power ? 3 / 60 : 1 / 60
+    return i
   }
 
   /** For tests: seeded randomness. */

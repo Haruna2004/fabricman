@@ -14,8 +14,12 @@ Maze chase, embroidered. Mobile-first PWA, light linen + walnut dark mode, share
 - Difficulty: Relaxed (default) and Classic. Relaxed = faster hero, slower moths, slow ramp, later pen releases, smaller catch box
 - Dark mode: walnut linen (deep warm brown), System/Light/Dark in the menu
 - Sound synthesised in Web Audio, haptics via vibrate (Android)
+- Online 1v1 ("Play a friend"): friend rooms only, 2 seats, room code + link. Server-authoritative game in a Durable Object (60 Hz, snapshots at 20 Hz). Client predicts its own hero and replays unacknowledged swipes on each snapshot; others are interpolated ~85 ms behind
+- Versus rules: 3 lives each, no extra life, no freeze beats. A button frightens moths for both but only its eater can catch the rival (a later button moves the power). Caught = lose a life and the penalty (min 0); a catch gives the catcher the full penalty. Respawn on your own side with 2 s of safety. Round ends when the hoop is clear or a player is out; highest score wins. Room keeps a running tally
+- A dropped player has 30 s to come back (the game pauses), then forfeits
 
 ## Ideas for later
+- Online: 3-4 player free-for-all and 2v2 teams, random matchmaking
 - Stats (games, best level), small patch achievements
 - Intermission scene between some levels
 - More mazes (one per few levels)

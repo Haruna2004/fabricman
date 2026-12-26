@@ -175,11 +175,12 @@ export class Renderer {
       }
     }
 
-    // heroes (solo: one; versus: you in red, the rival in moss)
+    // heroes (solo: one; versus: this device's player in red, the rival in moss)
     for (const p of game.players) {
       const hero = p.hero
-      const frames = p.id === 0 ? this.sp.hero : this.sp.rival
-      const col = p.id === 0 ? C.hero : C.rival
+      const mine = p.id === game.redSeat
+      const frames = mine ? this.sp.hero : this.sp.rival
+      const col = mine ? C.hero : C.rival
       const hx = X(lerp(hero.px, hero.x))
       const hy = Y(lerp(hero.py, hero.y))
       if (p.out) continue
