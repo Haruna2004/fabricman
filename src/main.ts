@@ -14,6 +14,8 @@ import { drawStitchNumber, textCells } from './render/stitchfont'
 import { Tips } from './ui/tips'
 
 const game = new Game()
+// Dev only, until online rooms exist: ?versus plays two heroes on one keyboard (arrows vs WASD).
+const devVersus = import.meta.env.DEV && new URLSearchParams(location.search).has('versus')
 game.difficulty = settings().difficulty
 const renderer = new Renderer()
 const isTouch = matchMedia('(pointer: coarse)').matches
@@ -58,9 +60,9 @@ app.append(hud, stage, shelf)
 
 // ---------- input ----------
 
-function steer(d: Dir) {
+function steer(d: Dir, who = 0) {
   if (game.phase === 'title' || game.phase === 'over') return
-  game.steer(d)
+  game.steer(d, who)
   tips.swiped()
 }
 
@@ -93,7 +95,7 @@ window.addEventListener('keydown', (e) => {
   unlockAudio()
   if (e.code in KEYS) {
     e.preventDefault()
-    if (!sheet) steer(KEYS[e.code])
+    if (!sheet) steer(KEYS[e.code], devVersus && e.code.startsWith('Key') ? 1 : 0)
     return
   }
   if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -256,6 +258,7 @@ function howCard(back: () => void) {
 function startGame() {
   unlockAudio()
   game.difficulty = settings().difficulty
+  game.mode = devVersus ? 'versus' : 'solo'
   closeCard()
   closeSheet()
   game.start()
@@ -393,6 +396,7 @@ function endRun() {
 }
 
 function saveBest() {
+  if (game.versus) return
   storeBest(game.difficulty, game.score)
 }
 
@@ -460,7 +464,16 @@ function onEvent(e: GameEvent) {
       tips.show('bonus')
       break
     case 'levelStart':
+    case 'caught':
+    case 'respawn':
       break
+    case 'roundOver': {
+      flutterOff()
+      const [a, b] = e.scores
+      showBanner(e.winner === null ? 'Draw' : e.winner === 0 ? 'Red wins' : 'Green wins', `${a} – ${b}`)
+      void keepAwake(false)
+      break
+    }
   }
 }
 
@@ -486,7 +499,7 @@ function frame(now: number) {
   if (game.phase !== lastPhase) {
     lastPhase = game.phase
     if (game.phase === 'ready') showBanner('Ready?', game.level > 1 && game.phaseLeft > 1.7 ? `Level ${game.level}` : undefined)
-    else showBanner(null)
+    else if (!(game.versus && game.phase === 'over')) showBanner(null) // keep the versus result up
   }
   if (game.phase === 'play' && game.frightT > 0 && game.frightT < game.spec.blink) tips.show('blink')
   if (game.phase === 'play' && game.phaseT > 0.1) tips.playing()
